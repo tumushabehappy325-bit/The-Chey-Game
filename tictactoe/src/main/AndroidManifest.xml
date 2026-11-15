@@ -7,7 +7,7 @@
         android:roundIcon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="false"
-        android:theme="@style/Theme.Stub">
+        android:theme="@style/Theme.TicTacToe">
 
         <activity
             android:name=".MainActivity"
