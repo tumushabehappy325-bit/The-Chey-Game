@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#0B1B33</color>
+    <color name="teal">#14B8A6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="orange">#F59E0B</color>
+    <color name="blue">#3B82F6</color>
+    <color name="red">#EF4444</color>
+    <color name="green">#22C55E</color>
+    <color name="grey">#9CA3AF</color>
+    <color name="feedback_neutral_bg">#16243D</color>
+</resources>

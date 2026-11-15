@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guess the Number</string>
+    <string name="title">Guess the Number</string>
+    <string name="best_none">Best: --</string>
+    <string name="best_some">Best: %1$d tries</string>
+    <string name="subtitle">I\'m thinking of a number between 1 and 100</string>
+    <string name="attempts_left">Attempts left: %1$d</string>
+    <string name="feedback_start">Start guessing!</string>
+    <string name="feedback_too_high">Too high \u2193</string>
+    <string name="feedback_too_low">Too low \u2191</string>
+    <string name="feedback_win">You got it in %1$d tries!</string>
+    <string name="feedback_lose">Out of tries! It was %1$d</string>
+    <string name="feedback_invalid">Enter a number from 1 to 100</string>
+    <string name="feedback_duplicate">Already tried that</string>
+    <string name="input_hint">Enter 1 to 100</string>
+    <string name="guess">Guess</string>
+    <string name="play_again">Play Again</string>
+    <string name="new_game">New Game</string>
+    <string name="history_label">Your guesses</string>
+    <string name="chip_format">%1$d %2$s</string>
+    <string name="chip_win_format">%1$d</string>
+    <string name="arrow_down">\u2193</string>
+    <string name="arrow_up">\u2191</string>
+    <string name="feedback_cd">Feedback</string>
+    <string name="guess_button_cd">Submit guess</string>
+    <string name="new_game_button_cd">Start a new game</string>
+</resources>
