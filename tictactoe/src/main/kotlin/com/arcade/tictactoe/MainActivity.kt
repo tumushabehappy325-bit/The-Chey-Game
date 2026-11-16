@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,6 +35,7 @@ class MainActivity : Activity(), BoardView.Listener {
     private lateinit var btnPrimary: Button
     private lateinit var btnHowToPlay: Button
     private lateinit var btnNewMatch: Button
+    private lateinit var btnRules: Button
 
     private lateinit var prefs: SharedPreferences
     private val handler = Handler(Looper.getMainLooper())
@@ -101,6 +103,7 @@ class MainActivity : Activity(), BoardView.Listener {
         btnPrimary = findViewById(R.id.btnPrimary)
         btnHowToPlay = findViewById(R.id.btnHowToPlay)
         btnNewMatch = findViewById(R.id.btnNewMatch)
+        btnRules = findViewById(R.id.btnRules)
         boardView.listener = this
     }
 
@@ -113,6 +116,7 @@ class MainActivity : Activity(), BoardView.Listener {
         btnPrimary.setOnClickListener { onPrimaryClicked() }
         btnNewMatch.setOnClickListener { confirmNewMatchIfNeeded { startNewMatch(resetPrefsMode = false) } }
         btnHowToPlay.setOnClickListener { showRulesDialog(markSeen = false) }
+        btnRules.setOnClickListener { startActivity(Intent(this, RulesActivity::class.java)) }
     }
 
     private fun loadPrefsAndStart() {
@@ -431,6 +435,9 @@ class MainActivity : Activity(), BoardView.Listener {
         AlertDialog.Builder(this)
             .setTitle(R.string.rules_title)
             .setMessage(R.string.rules_body)
+            .setNeutralButton(R.string.btn_full_rules) { _, _ ->
+                startActivity(Intent(this, RulesActivity::class.java))
+            }
             .setPositiveButton(R.string.ok, null)
             .show()
     }

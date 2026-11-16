@@ -267,5 +267,15 @@
                 android:layout_marginStart="4dp" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/btnRules"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/btn_rules"
+            android:textAllCaps="false"
+            android:background="@drawable/bg_button_secondary"
+            android:textColor="@color/white"
+            android:layout_marginTop="8dp" />
+
     </LinearLayout>
 </ScrollView>
