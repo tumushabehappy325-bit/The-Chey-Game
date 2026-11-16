@@ -51,7 +51,7 @@ class MainActivity : Activity(), BoardView.Listener {
     private lateinit var prefs: SharedPreferences
     private val handler = Handler(Looper.getMainLooper())
     private val random = Random.Default
-    private val recordsStore = RecordsStore.getInstance(this)
+    private lateinit var recordsStore: RecordsStore
 
     private var mode: Mode = Mode.VS_CPU
     private var state: GameState = GameEngine.initialState()
@@ -90,6 +90,7 @@ class MainActivity : Activity(), BoardView.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        recordsStore = RecordsStore.getInstance(this)
         setContentView(R.layout.activity_main)
         applySystemBarInsets()
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
