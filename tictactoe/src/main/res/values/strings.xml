@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tic-Tac-Toe</string>
-    <string name="title">Tic-Tac-Toe</string>
+    <string name="app_name">Tezra</string>
+    <string name="title">Tezra</string>
     <string name="tagline">Fading Marks</string>
     <string name="mode_two_players">2 Players</string>
     <string name="mode_vs_cpu">vs CPU</string>
