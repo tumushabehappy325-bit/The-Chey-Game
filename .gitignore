@@ -1,12 +1,17 @@
-*.iml
-.gradle/
-/local.properties
-/.idea/
-.DS_Store
 /build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-*/build/build/
 build/
+*/build/build/
+/captures
+.cxx
+.DS_Store
+.externalNativeBuild
+.gradle/
+/.idea/
+*.iml
+*.jks
+*.keystore
+Keystore password.txt
+/local.properties
+local.properties
+.kilo/
+tapaline/

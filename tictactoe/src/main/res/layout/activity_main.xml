@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@color/navy">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:background="@color/navy">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+
+        <TextView
+            android:id="@+id/btnOpenDrawer"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="☰"
+            android:textColor="@color/white"
+            android:textSize="26sp"
+            android:background="@drawable/bg_button_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Open navigation menu"
+            android:layout_marginBottom="8dp" />
 
         <TextView
             android:id="@+id/titleText"
@@ -267,15 +287,82 @@
                 android:layout_marginStart="4dp" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnRules"
+    </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:id="@+id/drawerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:alpha="0"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/navigationDrawer"
+        android:layout_width="280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:orientation="vertical"
+        android:background="@drawable/bg_card"
+        android:elevation="8dp"
+        android:padding="16dp">
+
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/btn_rules"
-            android:textAllCaps="false"
-            android:background="@drawable/bg_button_secondary"
+            android:layout_height="64dp"
+            android:gravity="center_vertical"
+            android:text="@string/title"
             android:textColor="@color/white"
-            android:layout_marginTop="8dp" />
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/grey" />
+
+        <TextView
+            android:id="@+id/drawerPlay"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Play"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:background="@drawable/bg_button_secondary"
+            android:clickable="true"
+            android:focusable="true" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/grey" />
+
+        <TextView
+            android:id="@+id/drawerRules"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Rules"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:background="@drawable/bg_button_secondary"
+            android:clickable="true"
+            android:focusable="true" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/grey" />
+
+        <TextView
+            android:id="@+id/drawerHistory"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="History"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:background="@drawable/bg_button_secondary"
+            android:clickable="true"
+            android:focusable="true" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/grey" />
 
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

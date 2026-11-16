@@ -77,4 +77,10 @@
     <string name="name_player_o">Player O</string>
     <string name="name_you">You</string>
     <string name="name_cpu">CPU</string>
+    <string name="history_title">Match History</string>
+    <string name="history_empty">No history yet. Complete a match and it will appear here.</string>
+    <string name="history_winner">%1$s won the match</string>
+    <string name="history_score">Score: %1$d - %2$d · Draws: %3$d</string>
+    <string name="history_cpu_mode">vs CPU · %1$s</string>
+    <string name="history_two_player_mode">2 Players</string>
 </resources>

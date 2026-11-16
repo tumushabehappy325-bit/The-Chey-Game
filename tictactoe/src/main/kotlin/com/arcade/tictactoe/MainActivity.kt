@@ -35,7 +35,13 @@ class MainActivity : Activity(), BoardView.Listener {
     private lateinit var btnPrimary: Button
     private lateinit var btnHowToPlay: Button
     private lateinit var btnNewMatch: Button
-    private lateinit var btnRules: Button
+    private lateinit var drawerPanel: LinearLayout
+    private lateinit var drawerScrim: View
+    private lateinit var btnOpenDrawer: TextView
+    private lateinit var drawerPlay: TextView
+    private lateinit var drawerRules: TextView
+    private lateinit var drawerHistory: TextView
+    private var drawerOpen = false
 
     private lateinit var prefs: SharedPreferences
     private val handler = Handler(Looper.getMainLooper())
@@ -65,6 +71,7 @@ class MainActivity : Activity(), BoardView.Listener {
         private const val STATE_CPU_PENDING = "state_cpu_pending"
         private const val STATE_MATCH_STARTED = "state_match_started"
         private const val STATE_GEN = "state_gen"
+        private const val STATE_DRAWER_OPEN = "state_drawer_open"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,8 +80,11 @@ class MainActivity : Activity(), BoardView.Listener {
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         bindViews()
         wireEvents()
+        initializeDrawer()
         if (savedInstanceState != null) {
             restoreState(savedInstanceState)
+            drawerOpen = savedInstanceState.getBoolean(STATE_DRAWER_OPEN, false)
+            updateDrawerForRestoredState()
         } else {
             loadPrefsAndStart()
             if (!prefs.getBoolean(KEY_SEEN_RULES, false)) {
@@ -103,7 +113,12 @@ class MainActivity : Activity(), BoardView.Listener {
         btnPrimary = findViewById(R.id.btnPrimary)
         btnHowToPlay = findViewById(R.id.btnHowToPlay)
         btnNewMatch = findViewById(R.id.btnNewMatch)
-        btnRules = findViewById(R.id.btnRules)
+        drawerPanel = findViewById(R.id.navigationDrawer)
+        drawerScrim = findViewById(R.id.drawerScrim)
+        btnOpenDrawer = findViewById(R.id.btnOpenDrawer)
+        drawerPlay = findViewById(R.id.drawerPlay)
+        drawerRules = findViewById(R.id.drawerRules)
+        drawerHistory = findViewById(R.id.drawerHistory)
         boardView.listener = this
     }
 
@@ -116,7 +131,70 @@ class MainActivity : Activity(), BoardView.Listener {
         btnPrimary.setOnClickListener { onPrimaryClicked() }
         btnNewMatch.setOnClickListener { confirmNewMatchIfNeeded { startNewMatch(resetPrefsMode = false) } }
         btnHowToPlay.setOnClickListener { showRulesDialog(markSeen = false) }
-        btnRules.setOnClickListener { startActivity(Intent(this, RulesActivity::class.java)) }
+        btnOpenDrawer.setOnClickListener { openDrawer() }
+        drawerScrim.setOnClickListener { closeDrawer() }
+        drawerPlay.setOnClickListener { closeDrawer { boardView.requestFocus() } }
+        drawerRules.setOnClickListener {
+            closeDrawer { startActivity(Intent(this, RulesActivity::class.java)) }
+        }
+        drawerHistory.setOnClickListener {
+            closeDrawer { startActivity(Intent(this, HistoryActivity::class.java)) }
+        }
+    }
+
+    private fun initializeDrawer() {
+        drawerPanel.visibility = View.VISIBLE
+        drawerPanel.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
+            if (right > left) {
+                drawerPanel.translationX = if (drawerOpen) 0f else -(right - left).toFloat()
+            }
+        }
+    }
+
+    private fun updateDrawerForRestoredState() {
+        drawerPanel.post {
+            drawerPanel.animate().cancel()
+            drawerPanel.translationX = if (drawerOpen) 0f else -drawerPanel.width.toFloat()
+            drawerScrim.animate().cancel()
+            drawerScrim.visibility = if (drawerOpen) View.VISIBLE else View.GONE
+            drawerScrim.alpha = if (drawerOpen) 0.6f else 0f
+        }
+    }
+
+    private fun openDrawer() {
+        if (drawerOpen) return
+        drawerOpen = true
+        drawerScrim.visibility = View.VISIBLE
+        drawerScrim.alpha = 0f
+        drawerPanel.animate().cancel()
+        drawerScrim.animate().cancel()
+        drawerPanel.animate().translationX(0f).setDuration(220).start()
+        drawerScrim.animate().alpha(0.6f).setDuration(220).start()
+    }
+
+    private fun closeDrawer(onClosed: (() -> Unit)? = null) {
+        if (!drawerOpen) {
+            onClosed?.invoke()
+            return
+        }
+        drawerOpen = false
+        drawerPanel.animate().cancel()
+        drawerScrim.animate().cancel()
+        drawerPanel.animate()
+            .translationX(-drawerPanel.width.toFloat())
+            .setDuration(220)
+            .withEndAction { onClosed?.invoke() }
+            .start()
+        drawerScrim.animate()
+            .alpha(0f)
+            .setDuration(220)
+            .withEndAction { drawerScrim.visibility = View.GONE }
+            .start()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (drawerOpen) closeDrawer() else super.onBackPressed()
     }
 
     private fun loadPrefsAndStart() {
@@ -218,6 +296,19 @@ class MainActivity : Activity(), BoardView.Listener {
     private fun onRoundEnded() {
         cancelPendingCpu(incrementGeneration = true)
         match.recordResult(state.result)
+        if (match.isMatchOver()) {
+            HistoryModel(prefs).add(
+                MatchHistoryEntry(
+                    timestamp = System.currentTimeMillis(),
+                    mode = mode.name,
+                    difficulty = difficulty.name,
+                    xWins = match.xWins,
+                    oWins = match.oWins,
+                    draws = match.draws,
+                    winner = match.matchWinner()?.name.orEmpty()
+                )
+            )
+        }
         if (mode == Mode.VS_CPU && match.isMatchOver() && match.matchWinner() == Player.X) {
             val key = when (difficulty) {
                 Difficulty.ROOKIE -> KEY_WINS_ROOKIE
@@ -460,6 +551,7 @@ class MainActivity : Activity(), BoardView.Listener {
         outState.putBoolean(STATE_CPU_PENDING, needCpu)
         outState.putBoolean(STATE_MATCH_STARTED, matchStarted)
         outState.putInt(STATE_GEN, cpuGeneration)
+        outState.putBoolean(STATE_DRAWER_OPEN, drawerOpen)
         saveModePrefs()
     }
 
