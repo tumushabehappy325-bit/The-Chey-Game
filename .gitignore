@@ -11,6 +11,9 @@ build/
 *.jks
 *.keystore
 Keystore password.txt
+keystore.properties
+/TapaLine_Deliverables/*
+!/TapaLine_Deliverables/descriptions.txt
 /local.properties
 local.properties
 .kilo/

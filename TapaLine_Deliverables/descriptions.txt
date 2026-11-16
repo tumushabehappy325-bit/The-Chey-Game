@@ -1,0 +1,9 @@
+Short description (68 characters):
+A chalkboard strategy game for two players or solo play against CPU.
+
+Long description (406 characters):
+Play Tapa Line, a compact strategy game on a nine point board.
+
+Place three pieces each, then slide one piece along a connected line to an empty neighboring point. Make a line of three to win. Play against the CPU or take turns with another player on the same device.
+
+Includes a plain language rules guide, longest and fastest win records, and a sound toggle. No account or network connection is required.
