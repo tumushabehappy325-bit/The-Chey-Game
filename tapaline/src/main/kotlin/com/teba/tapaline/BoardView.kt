@@ -49,55 +49,85 @@ class BoardView @JvmOverloads constructor(
     // Paints
     private val slatePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#16130F")
+        color = Color.parseColor("#24150D")
+    }
+
+    private val boardGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.parseColor("#E78A19")
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
 
     private val boardLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#EDE6D6")
+        color = Color.parseColor("#FFC75B")
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
         isDither = true
     }
 
+    private val boardHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.parseColor("#FFF1C2")
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+
     private val pointRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#EDE6D6")
+        color = Color.parseColor("#FFD16A")
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 2f
     }
 
     private val pointRingGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#EDE6D6")
+        color = Color.parseColor("#E78A19")
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 4f
     }
 
     private val p1PiecePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#0D9488") // deep teal
+        color = Color.parseColor("#087DE0")
         isDither = true
     }
 
     private val p1PieceGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#14B8A6") // teal glow
+        color = Color.parseColor("#38C9FF")
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 3f
     }
 
     private val p2PiecePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#EA580C") // ember orange
+        color = Color.parseColor("#FF6A0A")
         isDither = true
     }
 
     private val p2PieceGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#F97316") // ember glow
+        color = Color.parseColor("#FFB13B")
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 3f
+    }
+
+    private val pieceRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.parseColor("#FFF1C2")
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    private val pieceBackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#A84C0D")
+    }
+
+    private val centerHubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#FFF1C2")
     }
 
     private val selectedGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -213,8 +243,16 @@ class BoardView @JvmOverloads constructor(
     private var grainDots = FloatArray(0)
     private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#1D1A15")
+        color = Color.parseColor("#4A2916")
     }
+    private val woodGrainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.parseColor("#70421E")
+        alpha = 55
+        strokeWidth = 1.2f
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val woodGrainPath = Path()
 
     // Touch target expansion
     private val touchSlop: Float = 48f // min 48dp
@@ -523,6 +561,18 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun drawGrain(canvas: Canvas) {
+        val spacing = 24f * resources.displayMetrics.density
+        var y = spacing * 0.5f
+        var row = 0
+        while (y < height) {
+            val bend = spacing * (0.12f + (row % 4) * 0.035f)
+            woodGrainPath.reset()
+            woodGrainPath.moveTo(0f, y)
+            woodGrainPath.cubicTo(width * 0.28f, y + bend, width * 0.68f, y - bend, width.toFloat(), y + bend * 0.25f)
+            canvas.drawPath(woodGrainPath, woodGrainPaint)
+            y += spacing
+            row++
+        }
         for (index in grainDots.indices step 2) {
             canvas.drawCircle(grainDots[index], grainDots[index + 1], 0.6f, grainPaint)
         }
@@ -530,15 +580,19 @@ class BoardView @JvmOverloads constructor(
 
     private fun drawBoardLines(canvas: Canvas) {
         val stroke = min(boardRect.width(), boardRect.height()) * 0.014f
+        boardGlowPaint.strokeWidth = stroke * 2.3f
+        boardGlowPaint.alpha = 105
         boardLinePaint.strokeWidth = stroke
-        val cell = min(boardRect.width(), boardRect.height()) / 3f
-        boardLinePaint.pathEffect = DashPathEffect(floatArrayOf(cell * 0.035f, cell * 0.018f), 0f)
+        boardLinePaint.alpha = 255
+        boardHighlightPaint.strokeWidth = stroke * 0.34f
+        boardHighlightPaint.alpha = 210
         GameEngine.getConnections().forEach { (from, to) ->
             val (x1, y1) = pointCenters[from]
             val (x2, y2) = pointCenters[to]
+            canvas.drawLine(x1, y1, x2, y2, boardGlowPaint)
             canvas.drawLine(x1, y1, x2, y2, boardLinePaint)
+            canvas.drawLine(x1, y1, x2, y2, boardHighlightPaint)
         }
-        boardLinePaint.pathEffect = null
     }
 
     private fun drawPointRings(canvas: Canvas) {
@@ -547,10 +601,27 @@ class BoardView @JvmOverloads constructor(
             val (cx, cy) = pointCenters[i]
             val owner = state.board[i]
 
-            // Base ring
-            pointRingPaint.alpha = if (owner != null) 60 else 180
-            pointRingPaint.strokeWidth = ringRadius * 0.15f
-            canvas.drawCircle(cx, cy, ringRadius, pointRingPaint)
+            val nodeRadius = pieceRadius * 1.28f
+            pointRingGlowPaint.alpha = if (owner != null) 175 else 115
+            pointRingGlowPaint.strokeWidth = ringRadius * 0.23f
+            canvas.drawCircle(cx, cy, nodeRadius, pointRingGlowPaint)
+            pointRingPaint.alpha = if (owner != null) 255 else 225
+            pointRingPaint.strokeWidth = ringRadius * 0.11f
+            canvas.drawCircle(cx, cy, nodeRadius, pointRingPaint)
+            pointRingPaint.alpha = 175
+            pointRingPaint.strokeWidth = ringRadius * 0.045f
+            canvas.drawCircle(cx, cy, nodeRadius * 0.82f, pointRingPaint)
+
+            if (i == 4) {
+                pointRingGlowPaint.alpha = 190
+                pointRingGlowPaint.strokeWidth = ringRadius * 0.19f
+                canvas.drawCircle(cx, cy, pieceRadius * 0.68f, pointRingGlowPaint)
+                pointRingPaint.alpha = 255
+                pointRingPaint.strokeWidth = ringRadius * 0.12f
+                canvas.drawCircle(cx, cy, pieceRadius * 0.68f, pointRingPaint)
+                canvas.drawCircle(cx, cy, pieceRadius * 0.2f, slatePaint)
+                canvas.drawCircle(cx, cy, pieceRadius * 0.13f, centerHubPaint)
+            }
 
             // Highlighted destination pulse
             if (i in highlightedDestinations) {
@@ -600,37 +671,22 @@ class BoardView @JvmOverloads constructor(
                 canvas.drawCircle(cx, cy + liftOffset * 0.5f, effectiveRadius * 1.1f, shadowPaint)
             }
 
-            // Draw piece (circle for Player 1, diamond for Player 2)
+            // Draw matching colored circular pieces with a bright metallic rim.
             piecePaint.alpha = (255 * baseAlpha).toInt().coerceIn(0, 255)
             glowPaint.alpha = (200 * baseAlpha).toInt().coerceIn(0, 255)
+            pieceRimPaint.alpha = (230 * baseAlpha).toInt().coerceIn(0, 255)
+            pieceRimPaint.strokeWidth = effectiveRadius * 0.09f
 
             val selectedLift = if (i == selectedPoint) 5f * resources.displayMetrics.density else 0f
             val drawY = cy - liftOffset - bounceOffset - selectedLift
 
-            when (owner) {
-                Player.ONE -> {
-                    // Circle (deep teal)
-                    canvas.drawCircle(cx, drawY, effectiveRadius, piecePaint)
-                    if (inWin || i == selectedPoint) {
-                        canvas.drawCircle(cx, drawY, effectiveRadius * 1.05f, glowPaint)
-                    }
-                }
-                Player.TWO -> {
-                    // Diamond (ember orange)
-                    val half = effectiveRadius
-                    val path = Path().apply {
-                        moveTo(cx, drawY - half)
-                        lineTo(cx + half, drawY)
-                        lineTo(cx, drawY + half)
-                        lineTo(cx - half, drawY)
-                        close()
-                    }
-                    canvas.drawPath(path, piecePaint)
-                    if (inWin || i == selectedPoint) {
-                        glowPaint.strokeWidth = effectiveRadius * 0.2f
-                        canvas.drawPath(path, glowPaint)
-                    }
-                }
+            pieceBackPaint.alpha = (210 * baseAlpha).toInt().coerceIn(0, 255)
+            canvas.drawCircle(cx, drawY, effectiveRadius * 1.11f, pieceBackPaint)
+            canvas.drawCircle(cx, drawY, effectiveRadius, piecePaint)
+            canvas.drawCircle(cx, drawY, effectiveRadius * 0.93f, pieceRimPaint)
+            if (inWin || i == selectedPoint) {
+                glowPaint.strokeWidth = effectiveRadius * 0.12f
+                canvas.drawCircle(cx, drawY, effectiveRadius * 1.05f, glowPaint)
             }
         }
     }
