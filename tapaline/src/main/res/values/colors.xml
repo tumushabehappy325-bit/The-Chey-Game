@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="slate_bg">#16130F</color>
+    <color name="slate_darker">#0E0C0A</color>
+    <color name="slate_lighter">#1D1A15</color>
+    <color name="chalk_white">#EDE6D6</color>
+    <color name="chalk_dim">#A8A090</color>
+    <color name="chalk_bright">#F5EFE6</color>
+    <color name="teal_deep">#0D9488</color>
+    <color name="teal_glow">#14B8A6</color>
+    <color name="ember_orange">#EA580C</color>
+    <color name="ember_glow">#F97316</color>
+    <color name="win_green">#22C55E</color>
+    <color name="text_primary">#F5EFE6</color>
+    <color name="text_secondary">#A8A090</color>
+    <color name="text_muted">#787060</color>
+    <color name="accent_gold">#FBBF24</color>
+    <color name="scrim">#80000000</color>
+    <color name="drawer_bg">#1D1A15</color>
+    <color name="button_bg">#2A2620</color>
+    <color name="button_pressed">#3A342C</color>
+</resources>
