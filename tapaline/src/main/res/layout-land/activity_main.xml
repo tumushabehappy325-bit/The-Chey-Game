@@ -84,114 +84,106 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/gameScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:padding="12dp"
         android:visibility="gone">
 
+        <com.teba.tapaline.BoardView
+            android:id="@+id/boardView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.38"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
             android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingEnd="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
+            android:background="#B316130F">
+            <ImageButton
+                android:id="@+id/btnOpenDrawer"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_menu"
+                android:scaleType="centerInside"
+                android:background="@drawable/btn_icon_bg"
+                android:contentDescription="@string/drawer_open"
+                android:focusable="true"
+                android:clickable="true" />
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="12dp">
-                <ImageButton
-                    android:id="@+id/btnOpenDrawer"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_menu"
-                    android:scaleType="centerInside"
-                    android:background="@drawable/btn_icon_bg"
-                    android:contentDescription="@string/drawer_open"
-                    android:focusable="true"
-                    android:clickable="true" />
-                <TextView
-                    android:id="@+id/titleText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/title"
-                    android:textSize="24sp"
-                    android:textColor="@color/text_primary"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center" />
-                <TextView
-                    android:id="@+id/streakText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="5dp"
-                    android:background="@drawable/streak_bg"
-                    android:textColor="@color/accent_gold"
-                    android:textSize="12sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:visibility="gone"
-                    tools:text="Streak: 3" />
-            </LinearLayout>
+                android:layout_marginStart="10dp"
+                android:text="@string/title"
+                android:textSize="22sp"
+                android:textColor="@color/text_primary"
+                android:fontFamily="sans-serif-medium" />
+            <TextView
+                android:id="@+id/streakText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/accent_gold"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:visibility="gone"
+                tools:text="Streak: 3" />
             <TextView
                 android:id="@+id/modeText"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:layout_marginStart="20dp"
                 android:textSize="14sp"
                 android:textColor="@color/text_secondary"
-                android:layout_marginBottom="8dp"
                 tools:text="1 vs CPU" />
             <TextView
                 android:id="@+id/turnBanner"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginStart="16dp"
                 android:textSize="16sp"
                 android:textColor="@color/teal_glow"
-                android:layout_marginBottom="8dp"
                 android:minHeight="24dp"
                 tools:text="Your move" />
-            <TextView
-                android:id="@+id/phaseHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textSize="13sp"
-                android:textColor="@color/text_muted"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                tools:text="Place your pieces" />
-            <TextView
-                android:id="@+id/cpuQuip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textSize="13sp"
-                android:textColor="@color/ember_glow"
-                android:visibility="gone"
-                tools:text="Hmm… bold" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/boardContainer"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.62"
-            android:gravity="center">
-            <com.teba.tapaline.BoardView
-                android:id="@+id/boardView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </FrameLayout>
-    </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp"
+            android:background="#8016130F">
+            <TextView
+                android:id="@+id/phaseHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textSize="12sp"
+                android:textColor="@color/text_muted"
+                tools:text="Move toward a line" />
+            <TextView
+                android:id="@+id/cpuQuip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textSize="12sp"
+                android:textColor="@color/ember_glow"
+                android:visibility="gone"
+                tools:text="Hmm... bold" />
+        </LinearLayout>
+    </FrameLayout>
 
     <View
         android:id="@+id/drawerScrim"

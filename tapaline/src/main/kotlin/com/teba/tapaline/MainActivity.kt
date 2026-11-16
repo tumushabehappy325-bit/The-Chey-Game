@@ -34,7 +34,7 @@ class MainActivity : Activity(), BoardView.Listener {
     private lateinit var cpuQuip: TextView
     private lateinit var streakText: TextView
     private lateinit var homeScreen: LinearLayout
-    private lateinit var gameScreen: LinearLayout
+    private lateinit var gameScreen: View
     private lateinit var homeVsCpu: TextView
     private lateinit var homeTwoPlayers: TextView
     private lateinit var homeSound: TextView

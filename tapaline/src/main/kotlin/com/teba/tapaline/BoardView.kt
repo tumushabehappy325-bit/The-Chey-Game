@@ -221,8 +221,8 @@ class BoardView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
-        val maxWidth = (720 * density).toInt()
-        val maxHeight = (420 * density).toInt()
+        val maxWidth = (1440 * density).toInt()
+        val maxHeight = (900 * density).toInt()
         val width = measuredLimit(widthMeasureSpec, maxWidth)
         val height = measuredLimit(heightMeasureSpec, maxHeight)
         if (width > height * 1.15f) {
@@ -245,9 +245,10 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun calculateGeometry() {
-        val padX = width * 0.06f
-        val padY = height * 0.1f
-        boardRect.set(padX, padY, width - padX, height - padY)
+        val padX = width * 0.04f
+        val padY = max(height * 0.14f, 48f * resources.displayMetrics.density)
+        val bottomPad = max(height * 0.08f, 28f * resources.displayMetrics.density)
+        boardRect.set(padX, padY, width - padX, height - bottomPad)
 
         val cellWidth = boardRect.width() / 3f
         val cellHeight = boardRect.height() / 3f
@@ -484,10 +485,8 @@ class BoardView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val s = width.toFloat()
-
         // Draw slate background with subtle grain
-        canvas.drawRect(0f, 0f, s, s, slatePaint)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), slatePaint)
         drawGrain(canvas)
 
         // Draw board lines (chalk style)
