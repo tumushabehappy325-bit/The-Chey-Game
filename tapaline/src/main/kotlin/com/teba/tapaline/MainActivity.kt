@@ -357,15 +357,6 @@ class MainActivity : Activity(), BoardView.Listener {
         handler.postDelayed({ playTone(ToneGenerator.TONE_PROP_NACK, 240) }, 230L)
     }
 
-    private fun playMoveResultSound() {
-        val winner = (state.result as? GameResult.Won)?.player
-        when {
-            winner == null -> playMoveSound()
-            mode == Mode.VS_CPU && winner == Player.TWO -> playLossSound()
-            else -> playWinSound()
-        }
-    }
-
     override fun onPointTapped(point: Int) {
         val now = SystemClock.elapsedRealtime()
         if (lastTapAt != 0L && now - lastTapAt < 120L) return
@@ -392,7 +383,7 @@ class MainActivity : Activity(), BoardView.Listener {
                 state = outcome.newState
                 val win = state.result is GameResult.Won
                 boardView.hapticTap()
-                playMoveResultSound()
+                playMoveSound()
                 if (win) boardView.hapticWin()
                 boardView.setState(state, animate = true, placed = outcome.to, win = win)
                 if (state.result !is GameResult.Ongoing) {
@@ -458,7 +449,7 @@ class MainActivity : Activity(), BoardView.Listener {
                         state = outcome.newState
                         val win = state.result is GameResult.Won
                         boardView.hapticTap()
-                        playMoveResultSound()
+                        playMoveSound()
                         if (win) boardView.hapticWin()
                         boardView.setState(state, animate = true, movedFrom = selected, movedTo = point, win = win)
                         if (state.result !is GameResult.Ongoing) {
@@ -552,7 +543,7 @@ class MainActivity : Activity(), BoardView.Listener {
             state = outcome.newState
             val win = state.result is GameResult.Won
             boardView.hapticTap()
-            playMoveResultSound()
+            playMoveSound()
             if (win) boardView.hapticWin()
             boardView.setState(state, animate = true, placed = point, win = win)
             if (state.result !is GameResult.Ongoing) {
@@ -573,7 +564,7 @@ class MainActivity : Activity(), BoardView.Listener {
             state = outcome.newState
             val win = state.result is GameResult.Won
             boardView.hapticTap()
-            playMoveResultSound()
+            playMoveSound()
             if (win) boardView.hapticWin()
             boardView.setState(state, animate = true, movedFrom = from, movedTo = to, win = win)
             if (state.result !is GameResult.Ongoing) {
@@ -608,6 +599,11 @@ class MainActivity : Activity(), BoardView.Listener {
         when (val r = state.result) {
             is GameResult.Won -> {
                 val winner = r.player
+                if (mode == Mode.VS_CPU && winner == Player.TWO) {
+                    playLossSound()
+                } else {
+                    playWinSound()
+                }
                 val isPlayerOne = winner == Player.ONE
                 val modeStr = when (mode) {
                     Mode.VS_CPU -> getString(if (isPlayerOne) R.string.player_you else R.string.player_cpu)

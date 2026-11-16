@@ -286,7 +286,7 @@ class BoardView @JvmOverloads constructor(
         val padX = width * 0.04f
         val density = resources.displayMetrics.density
         val padY = max(height * 0.08f, 24f * density)
-        val bottomPad = max(height * 0.06f, 18f * density)
+        val bottomPad = max(height * 0.02f, 8f * density)
         boardRect.set(padX, padY, width - padX, height - bottomPad)
 
         val cellWidth = boardRect.width() / 3f
