@@ -78,7 +78,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
         android:visibility="gone">
 
         <!-- Header -->
@@ -87,7 +90,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="2dp">
 
             <ImageButton
                 android:id="@+id/btnOpenDrawer"
@@ -108,7 +111,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
                 android:text="@string/title"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textColor="@color/text_primary"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center" />
@@ -135,7 +138,7 @@
             android:gravity="center"
             android:textSize="14sp"
             android:textColor="@color/text_secondary"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="2dp"
             tools:text="1 vs CPU" />
 
         <!-- Turn banner -->
@@ -146,8 +149,8 @@
             android:gravity="center"
             android:textSize="16sp"
             android:textColor="@color/teal_glow"
-            android:layout_marginBottom="8dp"
-            android:minHeight="24dp"
+            android:layout_marginBottom="0dp"
+            android:minHeight="28dp"
             tools:text="Your move" />
 
         <!-- Board -->
@@ -172,8 +175,8 @@
             android:gravity="center"
             android:textSize="13sp"
             android:textColor="@color/text_muted"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="2dp"
             tools:text="Place your pieces" />
 
         <!-- CPU quip -->
@@ -182,7 +185,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textColor="@color/ember_glow"
             android:visibility="gone"
             tools:text="Hmm… bold" />

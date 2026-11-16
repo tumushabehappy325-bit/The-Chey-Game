@@ -141,11 +141,20 @@ class MainActivity : Activity(), BoardView.Listener {
     }
 
     private fun applySystemBarInsets() {
-        if (Build.VERSION.SDK_INT < 35) return
         val root = findViewById<View>(R.id.rootLayout)
         root.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bars = insets.getInsets(WindowInsets.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom
+                )
+            }
             insets
         }
         root.requestApplyInsets()
@@ -312,7 +321,7 @@ class MainActivity : Activity(), BoardView.Listener {
         soundEnabled = !soundEnabled
         prefs.edit().putBoolean(KEY_SOUND, soundEnabled).apply()
         updateSoundIcon()
-        if (soundEnabled) playSound()
+        if (soundEnabled) playMoveSound()
     }
 
     private fun updateSoundIcon() {
@@ -324,10 +333,37 @@ class MainActivity : Activity(), BoardView.Listener {
         )
     }
 
-    private fun playSound() {
-        if (!soundEnabled) return
-        val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 35).also { toneGenerator = it }
-        generator.startTone(ToneGenerator.TONE_PROP_ACK, 55)
+    private fun playTone(tone: Int, durationMs: Int) {
+        if (!soundEnabled || isFinishing || isDestroyed) return
+        val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 55).also { toneGenerator = it }
+        generator.startTone(tone, durationMs)
+    }
+
+    private fun playMoveSound() {
+        playTone(ToneGenerator.TONE_PROP_BEEP, 55)
+    }
+
+    private fun playHitSound() {
+        playTone(ToneGenerator.TONE_PROP_NACK, 115)
+    }
+
+    private fun playWinSound() {
+        playTone(ToneGenerator.TONE_PROP_BEEP2, 85)
+        handler.postDelayed({ playTone(ToneGenerator.TONE_PROP_ACK, 190) }, 110L)
+    }
+
+    private fun playLossSound() {
+        playTone(ToneGenerator.TONE_PROP_NACK, 180)
+        handler.postDelayed({ playTone(ToneGenerator.TONE_PROP_NACK, 240) }, 230L)
+    }
+
+    private fun playMoveResultSound() {
+        val winner = (state.result as? GameResult.Won)?.player
+        when {
+            winner == null -> playMoveSound()
+            mode == Mode.VS_CPU && winner == Player.TWO -> playLossSound()
+            else -> playWinSound()
+        }
     }
 
     override fun onPointTapped(point: Int) {
@@ -356,7 +392,7 @@ class MainActivity : Activity(), BoardView.Listener {
                 state = outcome.newState
                 val win = state.result is GameResult.Won
                 boardView.hapticTap()
-                playSound()
+                playMoveResultSound()
                 if (win) boardView.hapticWin()
                 boardView.setState(state, animate = true, placed = outcome.to, win = win)
                 if (state.result !is GameResult.Ongoing) {
@@ -366,6 +402,7 @@ class MainActivity : Activity(), BoardView.Listener {
                 maybeScheduleCpuIfNeeded()
             }
             is MoveOutcome.Illegal -> {
+                playHitSound()
                 when (outcome.reason) {
                     IllegalReason.OCCUPIED -> showHint(R.string.hint_occupied)
                     IllegalReason.INVALID_POINT -> showHint(R.string.hint_not_adjacent)
@@ -395,8 +432,11 @@ class MainActivity : Activity(), BoardView.Listener {
                     showHint(R.string.hint_not_adjacent)
                 }
             } else if (state.board[point] != null) {
+                playHitSound()
                 boardView.animateShake(point)
                 showHint(R.string.hint_not_your_piece)
+            } else {
+                playHitSound()
             }
         } else {
             // Trying to move selected piece
@@ -418,7 +458,7 @@ class MainActivity : Activity(), BoardView.Listener {
                         state = outcome.newState
                         val win = state.result is GameResult.Won
                         boardView.hapticTap()
-                        playSound()
+                        playMoveResultSound()
                         if (win) boardView.hapticWin()
                         boardView.setState(state, animate = true, movedFrom = selected, movedTo = point, win = win)
                         if (state.result !is GameResult.Ongoing) {
@@ -438,6 +478,7 @@ class MainActivity : Activity(), BoardView.Listener {
                         showHint(R.string.hint_not_adjacent)
                     }
                 } else {
+                    playHitSound()
                     boardView.animateShake(point)
                     if (point in occupied) {
                         showHint(R.string.hint_occupied)
@@ -511,7 +552,7 @@ class MainActivity : Activity(), BoardView.Listener {
             state = outcome.newState
             val win = state.result is GameResult.Won
             boardView.hapticTap()
-            playSound()
+            playMoveResultSound()
             if (win) boardView.hapticWin()
             boardView.setState(state, animate = true, placed = point, win = win)
             if (state.result !is GameResult.Ongoing) {
@@ -532,7 +573,7 @@ class MainActivity : Activity(), BoardView.Listener {
             state = outcome.newState
             val win = state.result is GameResult.Won
             boardView.hapticTap()
-            playSound()
+            playMoveResultSound()
             if (win) boardView.hapticWin()
             boardView.setState(state, animate = true, movedFrom = from, movedTo = to, win = win)
             if (state.result !is GameResult.Ongoing) {
@@ -613,7 +654,7 @@ class MainActivity : Activity(), BoardView.Listener {
                 cpuQuip.animate().alpha(1f).setDuration(300).start()
             }
             GameResult.NoLegalMove -> {
-                // This shouldn't happen in our game since players pass
+                playLossSound()
             }
             GameResult.Ongoing -> Unit
         }
@@ -783,6 +824,7 @@ class MainActivity : Activity(), BoardView.Listener {
 
     override fun onDestroy() {
         cancelPendingCpu(incrementGeneration = true)
+        handler.removeCallbacksAndMessages(null)
         toneGenerator?.release()
         toneGenerator = null
         super.onDestroy()

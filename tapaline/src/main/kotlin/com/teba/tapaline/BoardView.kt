@@ -228,7 +228,7 @@ class BoardView @JvmOverloads constructor(
         if (width > height * 1.15f) {
             setMeasuredDimension(width, height)
         } else {
-            val size = min(min(width, height), (360 * density).toInt())
+            val size = min(width, height)
             setMeasuredDimension(size, size)
         }
     }
@@ -246,8 +246,9 @@ class BoardView @JvmOverloads constructor(
 
     private fun calculateGeometry() {
         val padX = width * 0.04f
-        val padY = max(height * 0.14f, 48f * resources.displayMetrics.density)
-        val bottomPad = max(height * 0.08f, 28f * resources.displayMetrics.density)
+        val density = resources.displayMetrics.density
+        val padY = max(height * 0.08f, 24f * density)
+        val bottomPad = max(height * 0.06f, 18f * density)
         boardRect.set(padX, padY, width - padX, height - bottomPad)
 
         val cellWidth = boardRect.width() / 3f
