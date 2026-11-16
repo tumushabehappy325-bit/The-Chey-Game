@@ -19,19 +19,30 @@ class GameEngineTest {
     }
 
     @Test
-    fun widthwiseLinesNeverCountAsWins() {
-        for (line in listOf(listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8))) {
-            val board = MutableList<Player?>(9) { null }
-            line.forEach { board[it] = Player.ONE }
-            assertNull(GameEngine.checkWin(board, Player.ONE))
-        }
+    fun onlyThePlayersOwnStartingEdgeIsExcluded() {
+        val leftEdge = MutableList<Player?>(9) { null }
+        listOf(0, 3, 6).forEach { leftEdge[it] = Player.ONE }
+        assertNull(GameEngine.checkWin(leftEdge, Player.ONE))
+        listOf(0, 3, 6).forEach { leftEdge[it] = Player.TWO }
+        assertEquals(listOf(0, 3, 6), GameEngine.checkWin(leftEdge, Player.TWO))
+
+        val rightEdge = MutableList<Player?>(9) { null }
+        listOf(2, 5, 8).forEach { rightEdge[it] = Player.TWO }
+        assertNull(GameEngine.checkWin(rightEdge, Player.TWO))
+        listOf(2, 5, 8).forEach { rightEdge[it] = Player.ONE }
+        assertEquals(listOf(2, 5, 8), GameEngine.checkWin(rightEdge, Player.ONE))
+
+        val centerColumn = MutableList<Player?>(9) { null }
+        listOf(1, 4, 7).forEach { centerColumn[it] = Player.ONE }
+        assertEquals(listOf(1, 4, 7), GameEngine.checkWin(centerColumn, Player.ONE))
     }
 
     @Test
-    fun onlyLengthwiseRowsAndDiagonalsAreWinningLines() {
+    fun everyRowColumnAndDiagonalCanBeAWinningLine() {
         assertEquals(
             listOf(
                 listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8),
+                listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8),
                 listOf(0, 4, 8), listOf(2, 4, 6)
             ),
             GameEngine.getWinLines()

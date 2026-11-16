@@ -67,6 +67,9 @@ object GameEngine {
         listOf(0, 1, 2),
         listOf(3, 4, 5),
         listOf(6, 7, 8),
+        listOf(0, 3, 6),
+        listOf(1, 4, 7),
+        listOf(2, 5, 8),
         listOf(0, 4, 8),
         listOf(2, 4, 6)
     )
@@ -97,7 +100,13 @@ object GameEngine {
     fun getWinLines(): List<List<Int>> = winLines
 
     fun checkWin(board: List<Player?>, player: Player): List<Int>? {
-        return winLines.firstOrNull { line -> line.all { board[it] == player } }
+        val startingEdge = when (player) {
+            Player.ONE -> listOf(0, 3, 6)
+            Player.TWO -> listOf(2, 5, 8)
+        }
+        return winLines.firstOrNull { line ->
+            line != startingEdge && line.all { board[it] == player }
+        }
     }
 
     private fun checkWinAndCreateState(state: GameState, player: Player): Pair<GameState, Boolean> {
