@@ -35,7 +35,7 @@ class MatchAndCpuTest {
         assertEquals(2, CpuPlayer.chooseMove(s, Difficulty.TACTICIAN, Random(1)))
 
         // block O immediate win
-        s = stateWith(mapOf(0 to Player.O, 1 to Player.O, 3 to Player.X, 4 to Player.X), Player.X, listOf(3,4), listOf(0,1), 4)
+        s = stateWith(mapOf(0 to Player.O, 1 to Player.O, 3 to Player.X, 7 to Player.X), Player.X, listOf(3,7), listOf(0,1), 4)
         val m = CpuPlayer.chooseMove(s, Difficulty.TACTICIAN, Random(2))
         assertEquals(2, m)
 
@@ -58,7 +58,7 @@ class MatchAndCpuTest {
         var s = stateWith(mapOf(0 to Player.X, 1 to Player.X, 3 to Player.O, 4 to Player.O), Player.X, listOf(0,1), listOf(3,4), 4)
         assertEquals(2, CpuPlayer.chooseMove(s, Difficulty.ORACLE, Random(1)))
 
-        s = stateWith(mapOf(0 to Player.O, 1 to Player.O, 3 to Player.X, 4 to Player.X), Player.X, listOf(3,4), listOf(0,1), 4)
+        s = stateWith(mapOf(0 to Player.O, 1 to Player.O, 3 to Player.X, 7 to Player.X), Player.X, listOf(3,7), listOf(0,1), 4)
         assertEquals(2, CpuPlayer.chooseMove(s, Difficulty.ORACLE, Random(2)))
 
         val rng = Random(321)

@@ -25,10 +25,12 @@ object CpuPlayer {
         val winning = moves.filter { isWinningMove(state, it, me) }
         if (winning.isNotEmpty()) return winning[random.nextInt(winning.size)]
 
-        val blocking = moves.filter { isImmediateWinForOpponentAfter(state, it, opp) }
-        if (blocking.isNotEmpty()) return blocking[random.nextInt(blocking.size)]
+        val safeMoves = moves.filter { !isImmediateWinForOpponentAfter(state, it, opp) }
+        if (safeMoves.isNotEmpty() && safeMoves.size < moves.size) {
+            return safeMoves[random.nextInt(safeMoves.size)]
+        }
 
-        val forkMoves = moves.filter { createsTwoThreats(state, it, me) }
+        val forkMoves = moves.filter { createsTwoThreats(state, it, me) >= 2 }
         if (forkMoves.isNotEmpty()) return forkMoves[random.nextInt(forkMoves.size)]
 
         val preference = listOf(4, 0, 2, 6, 8, 1, 3, 5, 7)

@@ -10,16 +10,17 @@ class GameRulesTest {
         var s = GameRules.initialState(Player.X)
         // X places at 8,4,0 in that order; oldest is 8 (not lowest index)
         s = (GameRules.apply(s, 8) as MoveOutcome.Played).newState // X
-        s = (GameRules.apply(s, 1) as MoveOutcome.Played).newState // O
+        s = (GameRules.apply(s, 0) as MoveOutcome.Played).newState // O
         s = (GameRules.apply(s, 4) as MoveOutcome.Played).newState // X
         s = (GameRules.apply(s, 2) as MoveOutcome.Played).newState // O
-        s = (GameRules.apply(s, 0) as MoveOutcome.Played).newState // X now has 8,4,0
+        s = (GameRules.apply(s, 1) as MoveOutcome.Played).newState // X
+        s = (GameRules.apply(s, 3) as MoveOutcome.Played).newState // O
         val outcome = GameRules.apply(s, 6) as MoveOutcome.Played // 4th for X -> remove 8
         assertEquals(6, outcome.placed)
         assertEquals(8, outcome.vanished)
         assertNull(outcome.newState.cells[8])
         assertEquals(Player.X, outcome.newState.cells[6])
-        assertEquals(listOf(4, 0, 6), outcome.newState.xOrder)
+        assertEquals(listOf(4, 1, 6), outcome.newState.xOrder)
     }
 
     @Test
@@ -29,7 +30,8 @@ class GameRulesTest {
         s = (GameRules.apply(s, 1) as MoveOutcome.Played).newState // O
         s = (GameRules.apply(s, 3) as MoveOutcome.Played).newState // X
         s = (GameRules.apply(s, 4) as MoveOutcome.Played).newState // O
-        s = (GameRules.apply(s, 6) as MoveOutcome.Played).newState // X has 0,3,6 oldest 0
+        s = (GameRules.apply(s, 8) as MoveOutcome.Played).newState // X
+        s = (GameRules.apply(s, 2) as MoveOutcome.Played).newState // O
 
         val occ = GameRules.apply(s, 1)
         assertTrue(occ is MoveOutcome.Illegal && occ.reason == IllegalReason.OCCUPIED)
@@ -37,7 +39,7 @@ class GameRulesTest {
         assertTrue(ownOld is MoveOutcome.Illegal && ownOld.reason == IllegalReason.OCCUPIED)
         assertEquals(s, s.copy()) // unchanged reference state
         assertEquals(Player.X, s.cells[0])
-        assertEquals(listOf(0, 3, 6), s.xOrder)
+        assertEquals(listOf(0, 3, 8), s.xOrder)
     }
 
     @Test
