@@ -10,8 +10,8 @@
     <string name="player_one">Player 1</string>
     <string name="player_two">Player 2</string>
     <string name="turn_you">Your move</string>
-    <string name="turn_you_1">Your turn. Draw the winning line.</string>
-    <string name="turn_you_2">Place with purpose.</string>
+    <string name="turn_you_1">Your turn. Find a winning line.</string>
+    <string name="turn_you_2">Move with purpose.</string>
     <string name="turn_you_3">Keep your pieces on their toes.</string>
     <string name="turn_cpu_thinking">CPU is thinking...</string>
     <string name="turn_player_one">Player 1\'s move</string>
@@ -22,8 +22,8 @@
     <string name="turn_player_two_1">Player 2, your move to make.</string>
     <string name="turn_player_two_2">Player 2, the board is yours.</string>
     <string name="turn_player_two_3">Player 2, find your next step.</string>
-    <string name="phase_placement">Place your pieces</string>
-    <string name="phase_movement">Move your pieces</string>
+    <string name="phase_placement">Move your pieces</string>
+    <string name="phase_movement">Move toward a lengthwise row or diagonal</string>
     <string name="result_win_you">You win!</string>
     <string name="result_win_cpu">CPU wins!</string>
     <string name="result_win_player_one">Player 1 wins!</string>
@@ -58,19 +58,17 @@
     <string name="confirm_exit_message">Your progress will be saved.</string>
     <string name="rules_title">Rules</string>
     <string name="rules_board_heading">The Board</string>
-    <string name="rules_board_body">9 points joined by lines: the outer square, the middle cross, and both diagonals. Points are numbered 0-8 left to right, top to bottom.</string>
+    <string name="rules_board_body">The rectangular board has 9 points numbered 0-8 from left to right and top to bottom. Lines across the width let pieces move between sides, but they are not winning lines.</string>
     <string name="rules_moves_heading">Legal Moves</string>
-    <string name="rules_moves_body">You can only move to a directly connected neighbour. The centre (4) connects to all other points. Corners connect to two edges and the centre. Edges connect to two corners and the centre.</string>
+    <string name="rules_moves_body">On your turn, move one piece exactly one step along a drawn line to an empty neighboring point. The center (4) connects to every point. Widthwise lines are movement paths only. No jumping or skipping. If you have no legal move, pass.</string>
     <string name="rules_win_heading">Winning Lines</string>
-    <string name="rules_win_body">Three in a straight line along drawn lines: three rows (0-1-2, 3-4-5, 6-7-8), three columns (0-3-6, 1-4-7, 2-5-8), and two diagonals (0-4-8, 2-4-6).</string>
-    <string name="rules_phases_heading">Two Phases</string>
-    <string name="rules_phases_body"><b>Placement:</b> Players alternate placing one piece on any empty point until all 6 pieces are down. You cannot place on an occupied point.
-
-<b>Movement:</b> If no one wins, players alternate moving one of their pieces exactly one step along a line to an adjacent empty point. No jumping, no skipping. A player with no legal move passes.</string>
-    <string name="rules_win_heading2">Winning</string>
-    <string name="rules_win_body2">The first player to get their 3 pieces on a winning line wins immediately, in either phase.</string>
+    <string name="rules_win_body">Win by lining up all 3 of your pieces along the board length (0-1-2, 3-4-5, or 6-7-8), or on a diagonal (0-4-8 or 2-4-6). Widthwise lines, including the starting edges, never count as a win.</string>
+    <string name="rules_phases_heading">Starting Sides</string>
+    <string name="rules_phases_body">Each player starts with 3 pieces. Player 1 starts on the left short edge at points 0, 3, and 6. Player 2 starts on the right short edge at points 2, 5, and 8. Player 1 moves first. Take turns sliding one piece one step to an empty connected point.</string>
+    <string name="rules_win_heading2">How to Win</string>
+    <string name="rules_win_body2">The first player to make a lengthwise row or a diagonal wins immediately. Completing a line across the width never wins.</string>
     <string name="rules_cpu_heading">CPU Opponent</string>
-    <string name="rules_cpu_body">The CPU plays smart: (1) wins if it can, (2) blocks your immediate win, (3) takes the centre during placement, (4) avoids moves that let you win next turn, (5) otherwise picks a random legal move.</string>
+    <string name="rules_cpu_body">The CPU starts on the right short edge and moves second. It looks for a win, blocks your immediate win, and otherwise chooses a legal move.</string>
     <string name="records_title">Records</string>
     <string name="records_longest_win">Longest Win</string>
     <string name="records_fastest_win">Fastest Win</string>

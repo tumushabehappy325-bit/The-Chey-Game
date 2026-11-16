@@ -86,6 +86,8 @@ class MainActivity : Activity(), BoardView.Listener {
         private const val STATE_LAST_WINNER = "state_last_winner"
         private const val STATE_HOME_VISIBLE = "state_home_visible"
         private const val STATE_SELECTED_POINT = "state_selected_point"
+        private const val STATE_RULE_VERSION = "state_rule_version"
+        private const val RULE_VERSION = 3
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -728,6 +730,7 @@ class MainActivity : Activity(), BoardView.Listener {
         outState.putInt(STATE_STREAK, streak)
         outState.putBoolean(STATE_HOME_VISIBLE, homeVisible)
         outState.putInt(STATE_SELECTED_POINT, boardView.selectedPoint)
+        outState.putInt(STATE_RULE_VERSION, RULE_VERSION)
         lastWinner?.let { outState.putString(STATE_LAST_WINNER, it.name) }
     }
 
@@ -743,6 +746,7 @@ class MainActivity : Activity(), BoardView.Listener {
 
         val restoredState = gameStr?.let { GameEngine.decodeState(it) }
         val restoredMode = modeStr?.let { Mode.valueOf(it) }
+        val rulesChanged = bundle.getInt(STATE_RULE_VERSION, 1) < RULE_VERSION
 
         if (restoredState == null || restoredMode == null) {
             homeVisible = true
@@ -750,8 +754,12 @@ class MainActivity : Activity(), BoardView.Listener {
         }
 
         mode = restoredMode
-        state = restoredState
-        gameStarted = started
+        state = if (rulesChanged || restoredState.phase == GamePhase.Placement) {
+            GameEngine.initialState()
+        } else {
+            restoredState
+        }
+        gameStarted = started && !rulesChanged
         cpuPending = false
         boardView.setState(state, animate = false)
 
@@ -763,7 +771,7 @@ class MainActivity : Activity(), BoardView.Listener {
             }
         }
 
-        if (pending) {
+        if (pending && !rulesChanged) {
             cpuPending = true
         }
     }

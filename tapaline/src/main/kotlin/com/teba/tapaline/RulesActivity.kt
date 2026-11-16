@@ -169,51 +169,39 @@ class BoardIllustrationView @JvmOverloads constructor(
         }
 
         // Draw winning lines (all 8) very faintly
-        val winLines = listOf(
-            listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8),
-            listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8),
-            listOf(0, 4, 8), listOf(2, 4, 6)
-        )
         val faintWinPaint = Paint(winLinePaint).apply { alpha = 40 }
-        for (line in winLines) {
+        for (line in GameEngine.getWinLines()) {
             val (x0, y0) = pointCenters[line[0]]
             val (x2, y2) = pointCenters[line[2]]
             canvas.drawLine(x0, y0, x2, y2, faintWinPaint)
         }
 
-        // Draw example pieces
-        // Player 1 at 0, 4, 8 (diagonal win)
+        // Show the opening positions on opposite short edges.
         p1PiecePaint.alpha = 200
         val pieceRadius = cellSize * 0.08f
         canvas.drawCircle(pointCenters[0].first, pointCenters[0].second, pieceRadius, p1PiecePaint)
-        canvas.drawCircle(pointCenters[4].first, pointCenters[4].second, pieceRadius, p1PiecePaint)
-        canvas.drawCircle(pointCenters[8].first, pointCenters[8].second, pieceRadius, p1PiecePaint)
+        canvas.drawCircle(pointCenters[3].first, pointCenters[3].second, pieceRadius, p1PiecePaint)
+        canvas.drawCircle(pointCenters[6].first, pointCenters[6].second, pieceRadius, p1PiecePaint)
 
-        // Player 2 at 1, 3, 5
+        // Player 2 starts on the opposite short edge.
         p2PiecePaint.alpha = 200
-        drawDiamond(canvas, pointCenters[1].first, pointCenters[1].second, pieceRadius, p2PiecePaint)
-        drawDiamond(canvas, pointCenters[3].first, pointCenters[3].second, pieceRadius, p2PiecePaint)
+        drawDiamond(canvas, pointCenters[2].first, pointCenters[2].second, pieceRadius, p2PiecePaint)
         drawDiamond(canvas, pointCenters[5].first, pointCenters[5].second, pieceRadius, p2PiecePaint)
+        drawDiamond(canvas, pointCenters[8].first, pointCenters[8].second, pieceRadius, p2PiecePaint)
 
-        // Highlight the winning diagonal 0-4-8
-        val (wx0, wy0) = pointCenters[0]
-        val (wx2, wy2) = pointCenters[8]
-        winLinePaint.alpha = 255
-        canvas.drawLine(wx0, wy0, wx2, wy2, winLinePaint)
-
-        // Draw movement arrows from center (4) to show legal moves
+        // Show Player 1 moving one step inward from the starting edge.
         moveArrowPaint.alpha = 180
-        val center = pointCenters[4]
-        val neighbors = listOf(0, 1, 2, 3, 5, 6, 7, 8)
-        for (n in neighbors) {
-            val target = pointCenters[n]
-            val dx = target.first - center.first
-            val dy = target.second - center.second
+        val sampleMoves = listOf(0 to 1, 0 to 4, 3 to 4, 6 to 4, 6 to 7)
+        for ((from, to) in sampleMoves) {
+            val start = pointCenters[from]
+            val target = pointCenters[to]
+            val dx = target.first - start.first
+            val dy = target.second - start.second
             val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
             val ux = dx / dist
             val uy = dy / dist
-            val startX = center.first + ux * ringRadius * 1.5f
-            val startY = center.second + uy * ringRadius * 1.5f
+            val startX = start.first + ux * ringRadius * 1.5f
+            val startY = start.second + uy * ringRadius * 1.5f
             val endX = target.first - ux * ringRadius * 1.5f
             val endY = target.second - uy * ringRadius * 1.5f
             canvas.drawLine(startX, startY, endX, endY, moveArrowPaint)

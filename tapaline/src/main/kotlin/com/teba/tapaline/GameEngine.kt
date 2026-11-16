@@ -67,22 +67,26 @@ object GameEngine {
         listOf(0, 1, 2),
         listOf(3, 4, 5),
         listOf(6, 7, 8),
-        listOf(0, 3, 6),
-        listOf(1, 4, 7),
-        listOf(2, 5, 8),
         listOf(0, 4, 8),
         listOf(2, 4, 6)
     )
 
-    fun initialState(): GameState = GameState(
-        board = List(9) { null },
-        playerOnePieces = emptyList(),
-        playerTwoPieces = emptyList(),
-        currentPlayer = Player.ONE,
-        phase = GamePhase.Placement,
-        moveCount = 0,
-        result = GameResult.Ongoing
-    )
+    fun initialState(): GameState {
+        val playerOnePieces = listOf(0, 3, 6)
+        val playerTwoPieces = listOf(2, 5, 8)
+        val board = MutableList<Player?>(9) { null }
+        playerOnePieces.forEach { board[it] = Player.ONE }
+        playerTwoPieces.forEach { board[it] = Player.TWO }
+        return GameState(
+            board = board,
+            playerOnePieces = playerOnePieces,
+            playerTwoPieces = playerTwoPieces,
+            currentPlayer = Player.ONE,
+            phase = GamePhase.Movement,
+            moveCount = 0,
+            result = GameResult.Ongoing
+        )
+    }
 
     fun getNeighbours(point: Int): List<Int> = neighbours[point] ?: emptyList()
 
