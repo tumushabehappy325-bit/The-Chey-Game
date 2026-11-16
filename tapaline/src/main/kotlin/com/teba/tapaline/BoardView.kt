@@ -220,12 +220,22 @@ class BoardView @JvmOverloads constructor(
     private val touchSlop: Float = 48f // min 48dp
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = MeasureSpec.getSize(heightMeasureSpec)
-        val maxPx = (360 * resources.displayMetrics.density).toInt()
-        val size = min(min(if (w == 0) maxPx else w, if (h == 0) maxPx else h), maxPx)
-        val finalSize = if (size <= 0) maxPx else size
-        setMeasuredDimension(finalSize, finalSize)
+        val density = resources.displayMetrics.density
+        val maxWidth = (720 * density).toInt()
+        val maxHeight = (420 * density).toInt()
+        val width = measuredLimit(widthMeasureSpec, maxWidth)
+        val height = measuredLimit(heightMeasureSpec, maxHeight)
+        if (width > height * 1.15f) {
+            setMeasuredDimension(width, height)
+        } else {
+            val size = min(min(width, height), (360 * density).toInt())
+            setMeasuredDimension(size, size)
+        }
+    }
+
+    private fun measuredLimit(spec: Int, maximum: Int): Int = when (MeasureSpec.getMode(spec)) {
+        MeasureSpec.UNSPECIFIED -> maximum
+        else -> min(MeasureSpec.getSize(spec), maximum)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -235,22 +245,23 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun calculateGeometry() {
-        val s = width.toFloat()
-        val pad = s * 0.08f
-        val boardSize = s - 2 * pad
-        boardRect.set(pad, pad, pad + boardSize, pad + boardSize)
+        val padX = width * 0.06f
+        val padY = height * 0.1f
+        boardRect.set(padX, padY, width - padX, height - padY)
 
-        val cell = boardSize / 3f
-        pointRadius = boardSize * 0.025f
-        pieceRadius = boardSize * 0.055f
+        val cellWidth = boardRect.width() / 3f
+        val cellHeight = boardRect.height() / 3f
+        val cellSize = min(cellWidth, cellHeight)
+        pointRadius = cellSize * 0.025f
+        pieceRadius = cellSize * 0.165f
         ringRadius = pieceRadius * 1.4f
 
         // Point positions (0-8 left to right, top to bottom)
         for (i in 0..8) {
             val row = i / 3
             val col = i % 3
-            val cx = pad + col * cell + cell / 2f
-            val cy = pad + row * cell + cell / 2f
+            val cx = boardRect.left + col * cellWidth + cellWidth / 2f
+            val cy = boardRect.top + row * cellHeight + cellHeight / 2f
             pointCenters[i] = Pair(cx, cy)
         }
     }
@@ -518,9 +529,9 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun drawBoardLines(canvas: Canvas) {
-        val stroke = boardRect.width() * 0.025f
+        val stroke = min(boardRect.width(), boardRect.height()) * 0.014f
         boardLinePaint.strokeWidth = stroke
-        val cell = boardRect.width() / 3f
+        val cell = min(boardRect.width(), boardRect.height()) / 3f
         boardLinePaint.pathEffect = DashPathEffect(floatArrayOf(cell * 0.035f, cell * 0.018f), 0f)
         GameEngine.getConnections().forEach { (from, to) ->
             val (x1, y1) = pointCenters[from]

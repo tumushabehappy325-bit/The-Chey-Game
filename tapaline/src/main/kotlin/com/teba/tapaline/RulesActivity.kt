@@ -137,14 +137,17 @@ class BoardIllustrationView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         pad = 20f * resources.displayMetrics.density
-        val boardSize = min(w, h).toFloat() - 2 * pad
-        cellSize = boardSize / 3f
+        val boardWidth = w.toFloat() - 2 * pad
+        val boardHeight = h.toFloat() - 2 * pad
+        val cellWidth = boardWidth / 3f
+        val cellHeight = boardHeight / 3f
+        cellSize = min(cellWidth, cellHeight)
 
         for (i in 0..8) {
             val row = i / 3
             val col = i % 3
-            val cx = pad + col * cellSize + cellSize / 2f
-            val cy = pad + row * cellSize + cellSize / 2f
+            val cx = pad + col * cellWidth + cellWidth / 2f
+            val cy = pad + row * cellHeight + cellHeight / 2f
             pointCenters[i] = Pair(cx, cy)
         }
     }
