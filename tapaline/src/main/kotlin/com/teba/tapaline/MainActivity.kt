@@ -87,7 +87,7 @@ class MainActivity : Activity(), BoardView.Listener {
         private const val STATE_HOME_VISIBLE = "state_home_visible"
         private const val STATE_SELECTED_POINT = "state_selected_point"
         private const val STATE_RULE_VERSION = "state_rule_version"
-        private const val RULE_VERSION = 3
+        private const val RULE_VERSION = 4
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

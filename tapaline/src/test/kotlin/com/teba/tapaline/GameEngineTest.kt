@@ -106,6 +106,20 @@ class GameEngineTest {
     }
 
     @Test
+    fun centerWidthColumnWinsThroughLegalTurns() {
+        var state = GameEngine.initialState()
+        state = played(state, 0, 1)
+        state = played(state, 2, 4)
+        state = played(state, 6, 7)
+        state = played(state, 4, 0)
+        state = played(state, 3, 4)
+
+        val won = state.result as GameResult.Won
+        assertEquals(Player.ONE, won.player)
+        assertEquals(listOf(1, 4, 7), won.line)
+    }
+
+    @Test
     fun cpuChoosesAWinningMove() {
         val state = stateWith(listOf(3, 5, 6), listOf(0, 1, 4), Player.TWO)
         val move = CpuPlayer.chooseMove(state, Random(1))
@@ -154,5 +168,11 @@ class GameEngineTest {
             moveCount = 0,
             result = GameResult.Ongoing
         )
+    }
+
+    private fun played(state: GameState, from: Int, to: Int): GameState {
+        val outcome = GameEngine.applyMove(state, from, to)
+        assertTrue("Expected legal move $from to $to", outcome is MoveOutcome.Played)
+        return (outcome as MoveOutcome.Played).newState
     }
 }
