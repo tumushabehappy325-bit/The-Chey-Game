@@ -8,11 +8,13 @@ import android.content.SharedPreferences
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
@@ -61,6 +63,7 @@ class MainActivity : Activity(), BoardView.Listener {
     private var toneGenerator: ToneGenerator? = null
     private var streak = 0
     private var lastWinner: Player? = null
+    private var lastTurnBannerKey: String? = null
     private var lastTapAt = 0L
     private var edgeTracking = false
     private var edgeSwipeConsumed = false
@@ -88,6 +91,7 @@ class MainActivity : Activity(), BoardView.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applySystemBarInsets()
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         bindViews()
         wireEvents()
@@ -131,6 +135,17 @@ class MainActivity : Activity(), BoardView.Listener {
         drawerRules = findViewById(R.id.drawerRules)
         drawerRecords = findViewById(R.id.drawerRecords)
         boardView.listener = this
+    }
+
+    private fun applySystemBarInsets() {
+        if (Build.VERSION.SDK_INT < 35) return
+        val root = findViewById<View>(R.id.rootLayout)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        root.requestApplyInsets()
     }
 
     private fun wireEvents() {
@@ -551,8 +566,8 @@ class MainActivity : Activity(), BoardView.Listener {
                 val winner = r.player
                 val isPlayerOne = winner == Player.ONE
                 val modeStr = when (mode) {
-                    Mode.VS_CPU -> if (isPlayerOne) "You" else "CPU"
-                    Mode.TWO_PLAYERS -> if (isPlayerOne) "Player 1" else "Player 2"
+                    Mode.VS_CPU -> getString(if (isPlayerOne) R.string.player_you else R.string.player_cpu)
+                    Mode.TWO_PLAYERS -> getString(if (isPlayerOne) R.string.player_one else R.string.player_two)
                 }
 
                 // Calculate winner's moves (their turns only)
@@ -626,21 +641,33 @@ class MainActivity : Activity(), BoardView.Listener {
 
         when (val r = state.result) {
             GameResult.Ongoing -> {
-                // Turn banner
+                val bannerKey = "${mode.name}:${state.currentPlayer.name}"
+                if (bannerKey != lastTurnBannerKey) {
+                    lastTurnBannerKey = bannerKey
+                    val phrases = when {
+                        mode == Mode.VS_CPU && state.currentPlayer == Player.ONE -> intArrayOf(
+                            R.string.turn_you_1, R.string.turn_you_2, R.string.turn_you_3
+                        )
+                        mode == Mode.TWO_PLAYERS && state.currentPlayer == Player.ONE -> intArrayOf(
+                            R.string.turn_player_one_1, R.string.turn_player_one_2, R.string.turn_player_one_3
+                        )
+                        mode == Mode.TWO_PLAYERS -> intArrayOf(
+                            R.string.turn_player_two_1, R.string.turn_player_two_2, R.string.turn_player_two_3
+                        )
+                        else -> intArrayOf(R.string.turn_cpu_thinking)
+                    }
+                    turnBanner.text = getString(phrases[random.nextInt(phrases.size)])
+                }
                 if (mode == Mode.VS_CPU) {
                     if (state.currentPlayer == Player.ONE) {
-                        turnBanner.text = getString(R.string.turn_you)
                         turnBanner.setTextColor(teal)
                     } else {
-                        turnBanner.text = getString(R.string.turn_cpu_thinking)
                         turnBanner.setTextColor(ember)
                     }
                 } else {
                     if (state.currentPlayer == Player.ONE) {
-                        turnBanner.text = getString(R.string.turn_player_one)
                         turnBanner.setTextColor(teal)
                     } else {
-                        turnBanner.text = getString(R.string.turn_player_two)
                         turnBanner.setTextColor(ember)
                     }
                 }
@@ -653,6 +680,7 @@ class MainActivity : Activity(), BoardView.Listener {
                 phaseHint.visibility = View.VISIBLE
             }
             is GameResult.Won -> {
+                lastTurnBannerKey = null
                 val winner = r.player
                 val isPlayerOne = winner == Player.ONE
                 if (mode == Mode.VS_CPU) {

@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -23,10 +24,18 @@ class RecordsActivity : Activity() {
         val scrollView = ScrollView(this)
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
+            val padding = dp(24)
+            setPadding(padding, padding, padding, padding)
             gravity = Gravity.CENTER_HORIZONTAL
         }
         scrollView.addView(container)
+        if (Build.VERSION.SDK_INT >= 35) {
+            scrollView.setOnApplyWindowInsetsListener { view, insets ->
+                val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
+        }
 
         // Title
         container.addView(createTitle())
@@ -48,11 +57,11 @@ class RecordsActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = 32 }
+            ).apply { topMargin = dp(32) }
             text = getString(R.string.btn_reset_records)
             textSize = 16f
             setTextColor(resources.getColor(R.color.accent_gold, theme))
-            setPadding(32, 16, 32, 16)
+            setPadding(dp(32), dp(16), dp(32), dp(16))
             background = resources.getDrawable(R.drawable.btn_icon_bg, theme)
             gravity = Gravity.CENTER
             setOnClickListener { confirmReset() }
@@ -69,7 +78,7 @@ class RecordsActivity : Activity() {
             setTextColor(resources.getColor(R.color.text_primary, theme))
             setTypeface(null, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, 32)
+            setPadding(0, 0, 0, dp(32))
         }
     }
 
@@ -79,8 +88,8 @@ class RecordsActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
-            setPadding(24, 24, 24, 24)
+            ).apply { bottomMargin = dp(16) }
+            setPadding(dp(24), dp(24), dp(24), dp(24))
             background = resources.getDrawable(R.drawable.card_bg, theme)
             gravity = Gravity.CENTER_HORIZONTAL
         }
@@ -90,7 +99,7 @@ class RecordsActivity : Activity() {
             textSize = 18f
             setTextColor(resources.getColor(R.color.accent_gold, theme))
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, 0, 0, 16)
+            setPadding(0, 0, 0, dp(16))
         })
 
         if (record != null) {
@@ -141,4 +150,6 @@ class RecordsActivity : Activity() {
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

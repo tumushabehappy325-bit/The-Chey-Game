@@ -4,11 +4,16 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.DashPathEffect
+import android.graphics.Rect
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -148,6 +153,56 @@ class BoardView @JvmOverloads constructor(
     private val runningAnimators = mutableListOf<ValueAnimator>()
     private var winAnimator: ValueAnimator? = null
     private var pulseAnimator: ValueAnimator? = null
+    private var accessibilityFocusedPoint = -1
+    private var hoveredPoint = -1
+    private val accessibilityManager by lazy {
+        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+    }
+    private val pointAccessibilityProvider = object : AccessibilityNodeProvider() {
+        override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
+            if (virtualViewId !in 0..8) return null
+            return AccessibilityNodeInfo.obtain().apply {
+                setSource(this@BoardView, virtualViewId)
+                setParent(this@BoardView)
+                packageName = context.packageName
+                className = "android.widget.Button"
+                contentDescription = getPointContentDescription(virtualViewId)
+                isEnabled = inputEnabled && state.result is GameResult.Ongoing
+                isFocusable = true
+                isClickable = isEnabled
+                isAccessibilityFocused = accessibilityFocusedPoint == virtualViewId
+                addAction(AccessibilityNodeInfo.ACTION_CLICK)
+                if (isAccessibilityFocused) addAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+                else addAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                setBoundsInParent(pointBounds(virtualViewId))
+            }
+        }
+
+        override fun performAction(virtualViewId: Int, action: Int, arguments: android.os.Bundle?): Boolean {
+            if (virtualViewId !in 0..8) return false
+            return when (action) {
+                AccessibilityNodeInfo.ACTION_CLICK -> {
+                    if (!inputEnabled || state.result !is GameResult.Ongoing) return false
+                    handleTap(virtualViewId)
+                    sendVirtualAccessibilityEvent(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    true
+                }
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> {
+                    accessibilityFocusedPoint = virtualViewId
+                    sendVirtualAccessibilityEvent(virtualViewId, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
+                    true
+                }
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> {
+                    if (accessibilityFocusedPoint == virtualViewId) {
+                        accessibilityFocusedPoint = -1
+                        sendVirtualAccessibilityEvent(virtualViewId, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
 
     // Geometry
     private var pointCenters: Array<Pair<Float, Float>> = Array(9) { Pair(0f, 0f) }
@@ -155,6 +210,11 @@ class BoardView @JvmOverloads constructor(
     private var pointRadius: Float = 0f
     private var pieceRadius: Float = 0f
     private var ringRadius: Float = 0f
+    private var grainDots = FloatArray(0)
+    private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#1D1A15")
+    }
 
     // Touch target expansion
     private val touchSlop: Float = 48f // min 48dp
@@ -171,6 +231,7 @@ class BoardView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         calculateGeometry()
+        buildGrainDots(w, h)
     }
 
     private fun calculateGeometry() {
@@ -213,18 +274,21 @@ class BoardView @JvmOverloads constructor(
         }
         updateHighlightedDestinations()
         invalidate()
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
     }
 
     fun setSelectedPoint(point: Int) {
         selectedPoint = point
         updateHighlightedDestinations()
         invalidate()
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
     }
 
     fun clearSelection() {
         selectedPoint = -1
         highlightedDestinations.clear()
         invalidate()
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
     }
 
     private fun updateHighlightedDestinations() {
@@ -413,7 +477,7 @@ class BoardView @JvmOverloads constructor(
 
         // Draw slate background with subtle grain
         canvas.drawRect(0f, 0f, s, s, slatePaint)
-        drawGrain(canvas, s)
+        drawGrain(canvas)
 
         // Draw board lines (chalk style)
         drawBoardLines(canvas)
@@ -433,53 +497,41 @@ class BoardView @JvmOverloads constructor(
         }
     }
 
-    private fun drawGrain(canvas: Canvas, size: Float) {
-        // Subtle grain texture - draw a few thousand tiny dots
-        val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.FILL
-            color = Color.parseColor("#1D1A15")
-        }
-        // Deterministic pseudo-random based on position
-        for (y in 0 until size.toInt() step 4) {
-            for (x in 0 until size.toInt() step 4) {
+    private fun buildGrainDots(width: Int, height: Int) {
+        val points = ArrayList<Float>()
+        for (y in 0 until height step 7) {
+            for (x in 0 until width step 7) {
                 val hash = ((x * 73856093) xor (y * 19349663)) and 0xFF
-                if (hash < 8) {
-                    grainPaint.alpha = (hash * 4).coerceIn(0, 255)
-                    canvas.drawCircle(x.toFloat(), y.toFloat(), 0.5f, grainPaint)
+                if (hash < 12) {
+                    points.add(x.toFloat())
+                    points.add(y.toFloat())
                 }
             }
+        }
+        grainDots = points.toFloatArray()
+    }
+
+    private fun drawGrain(canvas: Canvas) {
+        for (index in grainDots.indices step 2) {
+            canvas.drawCircle(grainDots[index], grainDots[index + 1], 0.6f, grainPaint)
         }
     }
 
     private fun drawBoardLines(canvas: Canvas) {
-        val pad = boardRect.left
-        val boardSize = boardRect.width()
-        val cell = boardSize / 3f
-        val stroke = boardSize * 0.025f
+        val stroke = boardRect.width() * 0.025f
         boardLinePaint.strokeWidth = stroke
-
-        // Slightly uneven stroke for chalk effect
-        val pathEffect = DashPathEffect(floatArrayOf(cell * 0.02f, cell * 0.01f), 0f)
-        boardLinePaint.pathEffect = pathEffect
-
-        val gap = cell * 0.12f
-
-        // Grid lines
-        for (i in 1..2) {
-            val x = pad + cell * i
-            canvas.drawLine(x, pad + gap, x, pad + boardSize - gap, boardLinePaint)
-            val y = pad + cell * i
-            canvas.drawLine(pad + gap, y, pad + boardSize - gap, y, boardLinePaint)
+        val cell = boardRect.width() / 3f
+        boardLinePaint.pathEffect = DashPathEffect(floatArrayOf(cell * 0.035f, cell * 0.018f), 0f)
+        GameEngine.getConnections().forEach { (from, to) ->
+            val (x1, y1) = pointCenters[from]
+            val (x2, y2) = pointCenters[to]
+            canvas.drawLine(x1, y1, x2, y2, boardLinePaint)
         }
-
-        // Diagonals
-        canvas.drawLine(pad + gap, pad + gap, pad + boardSize - gap, pad + boardSize - gap, boardLinePaint)
-        canvas.drawLine(pad + boardSize - gap, pad + gap, pad + gap, pad + boardSize - gap, boardLinePaint)
-
         boardLinePaint.pathEffect = null
     }
 
     private fun drawPointRings(canvas: Canvas) {
+        if (highlightedDestinations.isNotEmpty()) postInvalidateDelayed(32L)
         for (i in 0..8) {
             val (cx, cy) = pointCenters[i]
             val owner = state.board[i]
@@ -541,7 +593,8 @@ class BoardView @JvmOverloads constructor(
             piecePaint.alpha = (255 * baseAlpha).toInt().coerceIn(0, 255)
             glowPaint.alpha = (200 * baseAlpha).toInt().coerceIn(0, 255)
 
-            val drawY = cy - liftOffset - bounceOffset
+            val selectedLift = if (i == selectedPoint) 5f * resources.displayMetrics.density else 0f
+            val drawY = cy - liftOffset - bounceOffset - selectedLift
 
             when (owner) {
                 Player.ONE -> {
@@ -623,19 +676,7 @@ class BoardView @JvmOverloads constructor(
             val y = event.y
 
             // Find closest point within touch slop
-            var closestPoint = -1
-            var closestDist = touchSlop * resources.displayMetrics.density
-
-            for (i in 0..8) {
-                val (cx, cy) = pointCenters[i]
-                val dx = x - cx
-                val dy = y - cy
-                val dist = sqrt(dx * dx + dy * dy)
-                if (dist < closestDist) {
-                    closestDist = dist
-                    closestPoint = i
-                }
-            }
+            val closestPoint = findTouchedPoint(x, y)
 
             if (closestPoint >= 0) {
                 performClick()
@@ -649,6 +690,22 @@ class BoardView @JvmOverloads constructor(
 
     private fun handleTap(point: Int) {
         listener?.onPointTapped(point)
+    }
+
+    private fun findTouchedPoint(x: Float, y: Float): Int {
+        var closestPoint = -1
+        var closestDist = touchSlop * resources.displayMetrics.density
+        for (point in 0..8) {
+            val (cx, cy) = pointCenters[point]
+            val dx = x - cx
+            val dy = y - cy
+            val dist = sqrt(dx * dx + dy * dy)
+            if (dist < closestDist) {
+                closestDist = dist
+                closestPoint = point
+            }
+        }
+        return closestPoint
     }
 
     override fun performClick(): Boolean {
@@ -668,6 +725,48 @@ class BoardView @JvmOverloads constructor(
     override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         info.setContentDescription(buildContentDescription())
+        info.className = "android.view.ViewGroup"
+        for (point in 0..8) info.addChild(this, point)
+    }
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = pointAccessibilityProvider
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean {
+        if (!accessibilityManager.isEnabled || !accessibilityManager.isTouchExplorationEnabled) {
+            return super.dispatchHoverEvent(event)
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> {
+                val nextPoint = findTouchedPoint(event.x, event.y)
+                if (nextPoint != hoveredPoint) {
+                    if (hoveredPoint >= 0) sendVirtualAccessibilityEvent(hoveredPoint, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT)
+                    hoveredPoint = nextPoint
+                    if (hoveredPoint >= 0) sendVirtualAccessibilityEvent(hoveredPoint, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER)
+                }
+                return true
+            }
+            MotionEvent.ACTION_HOVER_EXIT -> {
+                if (hoveredPoint >= 0) sendVirtualAccessibilityEvent(hoveredPoint, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT)
+                hoveredPoint = -1
+                return true
+            }
+        }
+        return super.dispatchHoverEvent(event)
+    }
+
+    private fun pointBounds(point: Int): Rect {
+        val (cx, cy) = pointCenters[point]
+        val half = (48f * resources.displayMetrics.density) / 2f
+        return Rect((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
+    }
+
+    private fun sendVirtualAccessibilityEvent(point: Int, eventType: Int) {
+        val event = AccessibilityEvent.obtain(eventType)
+        event.packageName = context.packageName
+        event.className = "android.widget.Button"
+        event.contentDescription = getPointContentDescription(point)
+        event.setSource(this, point)
+        parent?.requestSendAccessibilityEvent(this, event)
     }
 
     private fun buildContentDescription(): String {
@@ -695,10 +794,22 @@ class BoardView @JvmOverloads constructor(
         val owner = state.board[point]
         val base = resources.getString(R.string.board_cd_point, point)
         return when (owner) {
-            Player.ONE -> "$base, ${resources.getString(R.string.board_cd_occupied_by_p1)}"
-            Player.TWO -> "$base, ${resources.getString(R.string.board_cd_occupied_by_p2)}"
+            Player.ONE -> if (state.phase == GamePhase.Movement && state.result is GameResult.Ongoing && state.currentPlayer == Player.ONE) {
+                "$base, ${resources.getString(R.string.board_cd_occupied_by_p1)}, ${resources.getString(R.string.board_cd_select_piece)}"
+            } else {
+                "$base, ${resources.getString(R.string.board_cd_occupied_by_p1)}"
+            }
+            Player.TWO -> if (state.phase == GamePhase.Movement && state.result is GameResult.Ongoing && state.currentPlayer == Player.TWO) {
+                "$base, ${resources.getString(R.string.board_cd_occupied_by_p2)}, ${resources.getString(R.string.board_cd_select_piece)}"
+            } else {
+                "$base, ${resources.getString(R.string.board_cd_occupied_by_p2)}"
+            }
             null -> {
-                var desc = "$base, ${resources.getString(R.string.board_cd_empty)}"
+                var desc = if (state.phase == GamePhase.Placement && state.result is GameResult.Ongoing) {
+                    "$base, ${resources.getString(R.string.board_cd_place)}"
+                } else {
+                    "$base, ${resources.getString(R.string.board_cd_empty)}"
+                }
                 if (state.phase == GamePhase.Movement && state.result is GameResult.Ongoing) {
                     if (point in highlightedDestinations) {
                         desc += ", ${resources.getString(R.string.board_cd_tappable)}"

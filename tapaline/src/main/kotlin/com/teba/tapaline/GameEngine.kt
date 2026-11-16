@@ -86,6 +86,10 @@ object GameEngine {
 
     fun getNeighbours(point: Int): List<Int> = neighbours[point] ?: emptyList()
 
+    fun getConnections(): List<Pair<Int, Int>> = neighbours.flatMap { (from, destinations) ->
+        destinations.filter { it > from }.map { from to it }
+    }
+
     fun getWinLines(): List<List<Int>> = winLines
 
     fun checkWin(board: List<Player?>, player: Player): List<Int>? {

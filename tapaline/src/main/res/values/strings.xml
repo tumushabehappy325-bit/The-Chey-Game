@@ -10,9 +10,18 @@
     <string name="player_one">Player 1</string>
     <string name="player_two">Player 2</string>
     <string name="turn_you">Your move</string>
+    <string name="turn_you_1">Your turn. Draw the winning line.</string>
+    <string name="turn_you_2">Place with purpose.</string>
+    <string name="turn_you_3">Keep your pieces on their toes.</string>
     <string name="turn_cpu_thinking">CPU is thinking...</string>
     <string name="turn_player_one">Player 1\'s move</string>
     <string name="turn_player_two">Player 2\'s move</string>
+    <string name="turn_player_one_1">Player 1, make your mark.</string>
+    <string name="turn_player_one_2">Player 1, find the open line.</string>
+    <string name="turn_player_one_3">Player 1, move with a plan.</string>
+    <string name="turn_player_two_1">Player 2, your move to make.</string>
+    <string name="turn_player_two_2">Player 2, the board is yours.</string>
+    <string name="turn_player_two_3">Player 2, find your next step.</string>
     <string name="phase_placement">Place your pieces</string>
     <string name="phase_movement">Move your pieces</string>
     <string name="result_win_you">You win!</string>
@@ -91,6 +100,8 @@
     <string name="board_cd_occupied_by_p1">occupied by Player 1</string>
     <string name="board_cd_occupied_by_p2">occupied by Player 2</string>
     <string name="board_cd_tappable">double tap to select</string>
+    <string name="board_cd_select_piece">your piece, double tap to select</string>
+    <string name="board_cd_place">empty, double tap to place</string>
     <string name="mode_1vscpu">1 vs CPU</string>
     <string name="mode_1vs1">1 vs 1</string>
 </resources>

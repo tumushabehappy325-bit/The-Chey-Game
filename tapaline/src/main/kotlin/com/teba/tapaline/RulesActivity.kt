@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.Bundle
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
@@ -23,9 +24,17 @@ class RulesActivity : Activity() {
         val scrollView = ScrollView(this)
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
+            val padding = dp(24)
+            setPadding(padding, padding, padding, padding)
         }
         scrollView.addView(container)
+        if (Build.VERSION.SDK_INT >= 35) {
+            scrollView.setOnApplyWindowInsetsListener { view, insets ->
+                val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
+        }
 
         // Title
         container.addView(createHeading(R.string.rules_title))
@@ -34,7 +43,7 @@ class RulesActivity : Activity() {
         container.addView(BoardIllustrationView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                (300 * resources.displayMetrics.density).toInt()
+                dp(300)
             )
             setBackgroundColor(Color.parseColor("#1D1A15"))
         })
@@ -56,7 +65,7 @@ class RulesActivity : Activity() {
             textSize = 22f
             setTextColor(resources.getColor(R.color.text_primary, theme))
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, 24, 0, 12)
+            setPadding(0, dp(24), 0, dp(12))
         }
     }
 
@@ -67,9 +76,11 @@ class RulesActivity : Activity() {
             textSize = 16f
             setTextColor(resources.getColor(R.color.text_secondary, theme))
             setLineSpacing(0f, 1.4f)
-            setPadding(0, 0, 0, 16)
+            setPadding(0, 0, 0, dp(16))
         })
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
 
 class BoardIllustrationView @JvmOverloads constructor(
@@ -141,20 +152,11 @@ class BoardIllustrationView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        // Draw board lines
-        val gap = cellSize * 0.1f
-
-        // Grid
-        for (i in 1..2) {
-            val x = pad + cellSize * i
-            canvas.drawLine(x, pad + gap, x, pad + 3 * cellSize - gap, linePaint)
-            val y = pad + cellSize * i
-            canvas.drawLine(pad + gap, y, pad + 3 * cellSize - gap, y, linePaint)
+        GameEngine.getConnections().forEach { (from, to) ->
+            val (x1, y1) = pointCenters[from]
+            val (x2, y2) = pointCenters[to]
+            canvas.drawLine(x1, y1, x2, y2, linePaint)
         }
-
-        // Diagonals
-        canvas.drawLine(pad + gap, pad + gap, pad + 3 * cellSize - gap, pad + 3 * cellSize - gap, linePaint)
-        canvas.drawLine(pad + 3 * cellSize - gap, pad + gap, pad + gap, pad + 3 * cellSize - gap, linePaint)
 
         // Draw point rings
         val ringRadius = cellSize * 0.12f
